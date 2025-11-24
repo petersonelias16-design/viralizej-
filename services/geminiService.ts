@@ -48,8 +48,13 @@ const videoContentSchema: Schema = {
       type: Type.STRING,
       description: "A legenda completa que gera valor (dicas/passos/verdades) sobre o nicho.",
     },
+    hashtags: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description: "Lista de 10 a 15 hashtags relevantes e populares para o nicho.",
+    },
   },
-  required: ["screenTitle", "viralHook", "captionList"],
+  required: ["screenTitle", "viralHook", "captionList", "hashtags"],
 };
 
 const shortScriptSchema: Schema = {
@@ -86,7 +91,7 @@ const aiEditorSchema: Schema = {
   properties: {
     editingTimeline: { type: Type.STRING, description: "Timeline passo a passo (segundo a segundo)." },
     automaticCuts: { type: Type.STRING, description: "Instruções de onde cortar, acelerar ou estabilizar." },
-    dynamicZoom: { type: Type.STRING, description: "Instruções de zoom in/out/punch." },
+    dynamicZoom: { type: Type.STRING, description: "Instruções de zoom (in, out, punch, pan)." },
     onScreenTitle: { type: Type.STRING, description: "Título forte para o topo do vídeo." },
     captionsStyle: { type: Type.STRING, description: "Estilo da legenda automática (shorts-style)." },
     backgroundFootage: { type: Type.STRING, description: "Sugestão de categorias de B-roll." },
@@ -173,14 +178,14 @@ export const generateViralContent = async (
 export const generateVideoViralContent = async (
   file: File,
   topic: string,
-  itemCount: number // Mantido para compatibilidade, mas o prompt prioriza valor
+  tone: string,
+  keywords: string
 ): Promise<Omit<VideoViralResult, 'id' | 'timestamp'>> => {
   if (!apiKey) {
     throw new Error("API Key not found.");
   }
 
   const videoPart = await fileToGenerativePart(file);
-
   const availableHooks = VIRAL_HOOKS.join("\n");
 
   const prompt = `
@@ -188,30 +193,33 @@ export const generateVideoViralContent = async (
     
     INPUT DO USUÁRIO:
     - Tópico/Nicho do vídeo: ${topic}
-    - O usuário enviou um vídeo de fundo (analise-o visualmente para contexto se possível, mas foque no texto).
+    - Tom de Voz desejado: ${tone}
+    - Palavras-chave obrigatórias: ${keywords}
+    - O usuário enviou um vídeo de fundo (analise-o visualmente para sugerir hashtags contextuais).
 
     TAREFA:
     1. ESCOLHER UM GANCHO: Selecione o gancho MAIS ADEQUADO da lista abaixo para introduzir o tópico "${topic}".
     
-    LISTA DE GANCHOS PERMITIDOS (Use EXATAMENTE um destes ou uma variação muito próxima):
+    LISTA DE GANCHOS PERMITIDOS (Use EXATAMENTE um destes):
     ${availableHooks}
 
     2. CRIAR O TÍTULO DA TELA (Bloco 1):
     - Este texto ficará fixo na tela durante todo o vídeo (8-15s).
     - Use palavras gatilho como: "Proibido", "Segredo", "Preguiçoso", "Silencioso", "A verdade".
-    - Deve complementar o gancho escolhido.
+    - Deve complementar o gancho escolhido e incluir as palavras-chave se fizer sentido.
 
     3. CRIAR A LEGENDA DE VALOR (Bloco 3):
+    - Adote o Tom de Voz: ${tone}.
     - A legenda deve entregar o valor prometido no título.
-    - Se o usuário pediu dicas, dê dicas. Se pediu verdades, dê verdades.
     - Formato: Lista ou parágrafos curtos e diretos.
-    - Finalize com um CTA forte (ex: "Salva pra não esquecer").
+    - Finalize com um CTA forte.
 
-    SAÍDA JSON (3 Blocos):
-    
-    screenTitle: O texto curto e impactante que fica na tela.
-    viralHook: A frase de abertura (escolhida da lista).
-    captionList: O conteúdo de valor (a legenda completa).
+    4. HASHTAGS:
+    - Analise visualmente o vídeo (frames) e o tópico.
+    - Gere 10-15 hashtags misturando o nicho e o conteúdo visual do vídeo.
+
+    SAÍDA JSON (4 Blocos):
+    screenTitle, viralHook, captionList, hashtags
   `;
 
   try {

@@ -1,12 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Upload, Play, Copy, Check, Loader2, ArrowRight, Film, AlertCircle, ScanLine, Music2, Sparkles, Eye } from 'lucide-react';
+import { Upload, Play, Copy, Check, Loader2, ArrowRight, Film, AlertCircle, ScanLine, Music2, Sparkles, Eye, Hash } from 'lucide-react';
 import { generateVideoViralContent } from '../services/geminiService';
 import { VideoViralResult } from '../types';
+import { TONES } from '../constants';
 
 export const VideoViralView: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [topic, setTopic] = useState('');
+  const [tone, setTone] = useState(TONES[0]);
+  const [keywords, setKeywords] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<VideoViralResult | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -83,7 +86,7 @@ export const VideoViralView: React.FC = () => {
     setTopicError(null);
 
     try {
-      const data = await generateVideoViralContent(file, topic, 10);
+      const data = await generateVideoViralContent(file, topic, tone, keywords);
       setResult({
         id: crypto.randomUUID(),
         timestamp: Date.now(),
@@ -241,7 +244,9 @@ export const VideoViralView: React.FC = () => {
             </div>
 
             {/* Input Subject - FIXED LAYOUT BUG */}
-            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-lg relative z-10">
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-lg relative z-10 space-y-5">
+              
+              {/* Nicho / Tópico */}
               <div className="space-y-3">
                 <label className="text-sm font-bold text-white flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
@@ -273,10 +278,39 @@ export const VideoViralView: React.FC = () => {
                 )}
               </div>
 
+              {/* Grid for Tone and Keywords */}
+              <div className="grid grid-cols-2 gap-4">
+                 <div className="space-y-2">
+                    <label className="text-xs font-semibold text-zinc-400">Tom de Voz</label>
+                    <div className="relative">
+                       <select 
+                          value={tone}
+                          onChange={(e) => setTone(e.target.value)}
+                          disabled={isLoading}
+                          className="w-full bg-zinc-950 border border-zinc-800 text-white text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-brand-500 outline-none appearance-none"
+                       >
+                          {TONES.map(t => <option key={t} value={t}>{t.split('(')[0]}</option>)}
+                       </select>
+                    </div>
+                 </div>
+                 
+                 <div className="space-y-2">
+                    <label className="text-xs font-semibold text-zinc-400">Palavras-chave</label>
+                    <input 
+                       type="text"
+                       value={keywords}
+                       onChange={(e) => setKeywords(e.target.value)}
+                       disabled={isLoading}
+                       placeholder="Opcional"
+                       className="w-full bg-zinc-950 border border-zinc-800 text-white text-sm rounded-lg px-3 py-2.5 focus:ring-1 focus:ring-brand-500 outline-none placeholder-zinc-700"
+                    />
+                 </div>
+              </div>
+
               <button 
                 type="submit" 
                 disabled={isLoading}
-                className={`w-full mt-6 font-bold py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(124,58,237,0.3)] flex items-center justify-center gap-2 group relative overflow-hidden ${
+                className={`w-full mt-2 font-bold py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(124,58,237,0.3)] flex items-center justify-center gap-2 group relative overflow-hidden ${
                   isLoading 
                     ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700' 
                     : 'bg-brand-600 hover:bg-brand-500 text-white hover:shadow-[0_0_30px_rgba(124,58,237,0.5)]'
@@ -394,6 +428,33 @@ export const VideoViralView: React.FC = () => {
                    </pre>
                 </div>
               </div>
+
+               {/* Card 4: Hashtags */}
+               {result.hashtags && result.hashtags.length > 0 && (
+                <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg group hover:border-zinc-700 transition-colors">
+                  <div className="bg-gradient-to-r from-pink-900/20 to-zinc-900 px-4 py-3 border-b border-zinc-800 flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <Hash className="w-4 h-4 text-pink-400" />
+                      <span className="text-xs font-bold text-pink-300 uppercase tracking-wider">Hashtags Inteligentes</span>
+                    </div>
+                    <button 
+                      onClick={() => copyToClipboard(result.hashtags.join(' '), 'hashtags')} 
+                      className="text-zinc-500 hover:text-white bg-zinc-800 hover:bg-zinc-700 p-1.5 rounded-md transition-all"
+                      title="Copiar"
+                    >
+                      {copiedField === 'hashtags' ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <div className="p-6 bg-zinc-950 flex flex-wrap gap-2">
+                    {result.hashtags.map((tag, idx) => (
+                      <span key={idx} className="bg-zinc-900 text-zinc-400 text-xs px-2.5 py-1 rounded-full border border-zinc-800">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
             </div>
           )}
         </div>

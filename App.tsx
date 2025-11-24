@@ -5,6 +5,7 @@ import { CreateView } from './components/CreateView';
 import { HistoryView } from './components/HistoryView';
 import { VideoViralView } from './components/VideoViralView';
 import { ShortScriptView } from './components/ShortScriptView';
+import { AiEditorView } from './components/AiEditorView';
 import { ViewState, GeneratedResult } from './types';
 
 function App() {
@@ -48,6 +49,8 @@ function App() {
         return <VideoViralView />;
       case ViewState.SHORT_SCRIPT:
         return <ShortScriptView />;
+      case ViewState.AI_EDITOR:
+        return <AiEditorView />;
       case ViewState.HISTORY:
         return <HistoryView history={history} onClear={handleClearHistory} />;
       case ViewState.PROFILE:

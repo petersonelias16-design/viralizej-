@@ -22,6 +22,7 @@ export interface VideoViralResult {
   screenTitle: string; // Block 1
   viralHook: string;   // Block 2
   captionList: string; // Block 3
+  hashtags: string[];
 }
 
 export interface ShortScriptContent {
@@ -65,6 +66,7 @@ export enum ViewState {
   CREATE = 'CREATE',
   VIDEO_VIRAL = 'VIDEO_VIRAL',
   SHORT_SCRIPT = 'SHORT_SCRIPT',
+  AI_EDITOR = 'AI_EDITOR',
   HISTORY = 'HISTORY',
   PROFILE = 'PROFILE'
 }

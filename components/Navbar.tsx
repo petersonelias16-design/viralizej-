@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, History, Video, ScrollText, Menu } from 'lucide-react';
+import { Zap, History, Video, ScrollText, Scissors } from 'lucide-react';
 import { ViewState } from '../types';
 
 interface NavbarProps {
@@ -12,12 +12,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setView }) => {
     { id: ViewState.CREATE, label: 'Criar (Texto)', icon: Zap },
     { id: ViewState.VIDEO_VIRAL, label: 'Viraliza Sem Aparecer', icon: Video },
     { id: ViewState.SHORT_SCRIPT, label: 'Roteiros (8-18s)', icon: ScrollText },
+    { id: ViewState.AI_EDITOR, label: 'Editor (Planejador)', icon: Scissors },
     { id: ViewState.HISTORY, label: 'Histórico', icon: History },
   ];
 
   return (
     <nav className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-md">
-      <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
         <div 
           className="flex items-center gap-2 cursor-pointer group" 
           onClick={() => setView(ViewState.HOME)}
@@ -30,7 +31,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, setView }) => {
           </span>
         </div>
 
-        <div className="flex gap-1 overflow-x-auto no-scrollbar">
+        <div className="flex gap-1 overflow-x-auto no-scrollbar ml-4">
           {navItems.map((item) => (
             <button
               key={item.id}
